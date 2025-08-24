@@ -1,0 +1,590 @@
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Video Downloader & Trimmer</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-color: #0a0a0a;
+        --text-color: #00ff88;
+        --accent-color: #00cc70;
+        --button-bg: linear-gradient(135deg, #00ff88, #00cc70);
+        --text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        margin: 0;
+        overflow-x: hidden;
+        line-height: 1.6;
+        transition: background-color 0.5s ease, color 0.5s ease;
+      }
+      .header {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 80px;
+        background-color: rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        padding: 0 3rem;
+        z-index: 10;
+        backdrop-filter: blur(10px);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        font-weight: 800;
+        font-size: 1.4rem;
+        color: white;
+        text-shadow: var(--text-shadow);
+      }
+      .logo i {
+        color: var(--text-color);
+        filter: drop-shadow(0 0 10px var(--accent-color));
+        font-size: 1.8rem;
+      }
+      main {
+        padding-top: 80px; /* reduces padding top to bring logos up */
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 3rem 2rem 4rem 2rem; /* add bottom padding */
+        background: linear-gradient(135deg, #070707 0%, #141414 100%);
+        border-radius: 20px;
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.2);
+        transition: background-color 0.5s ease;
+      }
+      .hero-content {
+        display: flex;
+        width: 100%;
+        gap: 3rem;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .hero-text {
+        flex: 1 1 400px;
+        text-align: center;
+      }
+      .hero-subtitle {
+        color: var(--text-color);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 1.5rem;
+        text-shadow: 0 0 8px rgba(0,255,136,0.3);
+      }
+      .hero-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        margin: 1rem 0;
+        background: linear-gradient(135deg, var(--text-color), var(--accent-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 8px rgba(0,255,136,0.3); /* reduced text shadow */
+      }
+      .hero-description {
+        max-width: 400px;
+        margin: 0 auto 2rem;
+        color: #bbb;
+        font-size: 1.15rem;
+      }
+      .hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        margin-bottom: 2rem;
+      }
+      .stat-item {
+        text-align: center;
+      }
+      .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--text-color);
+      }
+      .stat-label {
+        font-size: 0.9rem;
+        letter-spacing: 1.5px;
+        color: #888;
+        text-transform: uppercase;
+      }
+      .hero-actions {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+      .btn {
+        cursor: pointer;
+        border: none;
+        border-radius: 30px;
+        padding: 1rem 2rem;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--text-color);
+        background: var(--button-bg);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: transform 0.3s ease;
+      }
+      .btn:hover {
+        transform: scale(1.05);
+      }
+      .play-btn {
+        background: transparent;
+        border: 2px solid var(--text-color);
+        color: var(--text-color);
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        justify-content: center;
+        font-size: 1.2rem;
+      }
+      .play-btn:hover {
+        background: var(--text-color);
+        color: var(--bg-color);
+      }
+      .download-section {
+        flex: 1 1 400px;
+        max-width: 450px;
+      }
+      .download-card {
+        background: rgba(5, 5, 5, 0.8);
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 0 30px var(--accent-color);
+      }
+      .card-title {
+        font-weight: 700;
+        text-align: center;
+        color: var(--text-color);
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        text-shadow: 0 0 6px rgba(0,255,136,0.2);
+      }
+      .url-input {
+        width: 100%;
+        padding: 1rem;
+        border-radius: 10px;
+        border: 2px solid var(--accent-color);
+        font-size: 1rem;
+        margin-bottom: 1rem;
+        background-color: transparent;
+        color: var(--text-color);
+        outline: none;
+      }
+      .url-input::placeholder {
+        color: #999;
+      }
+      .url-input:focus {
+        border-color: var(--accent-color);
+        background: rgba(0, 255, 136, 0.03);
+        box-shadow: 0 0 15px var(--accent-color);
+      }
+      .quality-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+      .quality-option {
+        background-color: transparent;
+        border: 2px solid var(--accent-color);
+        color: var(--text-color);
+        font-weight: 700;
+        padding: 0.7rem;
+        text-align: center;
+        border-radius: 12px;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.3s ease;
+        box-shadow: none;
+      }
+      .quality-option:hover {
+        background-color: var(--accent-color);
+        color: var(--bg-color);
+        box-shadow: 0 0 8px var(--accent-color);
+      }
+      .quality-option.active {
+        background-color: var(--accent-color);
+        color: var(--bg-color);
+        box-shadow: 0 0 12px var(--accent-color);
+      }
+      .download-btn {
+        width: 100%;
+        background: var(--button-bg);
+        border-radius: 12px;
+        font-weight: 700;
+        padding: 1rem;
+        color: var(--bg-color);
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 0 10px var(--accent-color);
+      }
+      .download-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .download-btn:hover:not(:disabled) {
+        background: linear-gradient(135deg, var(--text-color), var(--accent-color));
+        filter: brightness(1.05);
+        box-shadow: 0 0 15px var(--accent-color);
+      }
+      .progress-container {
+        width: 100%;
+        height: 10px;
+        background: #222;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-top: 1rem;
+        display: none;
+      }
+      .progress-bar {
+        height: 100%;
+        background: var(--accent-color);
+        width: 0;
+        transition: width 0.3s ease;
+        box-shadow: none;
+      }
+      .download-status {
+        margin-top: 0.5rem;
+        text-align: center;
+        color: var(--accent-color);
+        font-weight: 700;
+        display: none;
+        text-shadow: none;
+      }
+      .platforms-container {
+        margin-top: 1rem; /* smaller margin to bring logos upwards */
+        text-align: center;
+        user-select: none;
+      }
+      .platforms-label {
+        margin-bottom: 1rem;
+        color: var(--text-color);
+        font-weight: 700;
+        text-shadow: 0 0 6px rgba(0,255,136,0.2);
+      }
+      .platforms-grid {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .platform-btn {
+        border: none;
+        background: transparent;
+        font-size: 2rem;
+        cursor: pointer;
+        color: #ccc;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        transition: color 0.3s ease, transform 0.3s ease;
+        filter: drop-shadow(0 0 3px rgba(0,255,136,0.2));
+      }
+      .platform-btn:hover,
+      .platform-btn:focus {
+        color: var(--accent-color);
+        transform: scale(1.2);
+        outline: none;
+        filter: drop-shadow(0 0 10px var(--accent-color));
+      }
+      .platform-btn[data-platform="default"] {
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: var(--text-color);
+      }
+      @media (max-width: 700px) {
+        main, .hero-content {
+          padding: 1rem;
+          flex-direction: column;
+        }
+        .hero-content {
+          gap: 2rem;
+        }
+      }
+    </style>
+
+    <body>
+      <header class="header">
+        <div class="logo">
+          <i class="fas fa-video"></i>
+          <span>VIDEO DOWNLOADER & TRIMMER</span>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="hero">
+          <div class="hero-content">
+            <div class="hero-text">
+              <p class="hero-subtitle">Next-Gen Video Tool</p>
+              <h1 class="hero-title">
+                DOWNLOAD<br />
+                & TRIM<br />
+                VIDEOS
+              </h1>
+              <p class="hero-description">
+                The most advanced video downloader and trimmer. Support for 50+
+                platforms with lightning-fast processing, premium quality downloads,
+                and precise trimming capabilities all in one powerful tool.
+              </p>
+              <div class="hero-stats">
+                <div class="stat-item">
+                  <span class="stat-number">50+</span>
+                  <span class="stat-label">Platforms</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-number">4K</span>
+                  <span class="stat-label">Max Quality</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-number">∞</span>
+                  <span class="stat-label">Downloads</span>
+                </div>
+              </div>
+              <div class="hero-actions">
+                <button class="btn start-btn" id="startBtn">
+                  <i class="fas fa-rocket"></i>
+                  Start Now
+                </button>
+                <button class="btn play-btn" title="Watch Demo" aria-label="Play Demo">
+                  <i class="fas fa-play"></i>
+                </button>
+              </div>
+            </div>
+            <div class="download-section">
+              <div class="download-card">
+                <h3 class="card-title">Download & Trim</h3>
+                <input
+                  type="url"
+                  class="url-input"
+                  id="videoUrl"
+                  placeholder="Paste your video URL here"
+                  aria-label="Video URL input"
+                />
+                <div class="quality-grid" id="qualityGrid">
+                  <div class="quality-option active" data-quality="720p" tabindex="0">720p HD</div>
+                  <div class="quality-option" data-quality="1080p" tabindex="0">1080p FHD</div>
+                  <div class="quality-option" data-quality="4k" tabindex="0">4K UHD</div>
+                  <div class="quality-option" data-quality="audio" tabindex="0">Audio Only</div>
+                </div>
+                <button class="btn download-btn" id="downloadBtn">
+                  <i class="fas fa-download"></i>
+                  Process Video
+                </button>
+                <div class="progress-container" id="progressContainer" aria-live="polite" style="display:none;">
+                  <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="download-status" id="downloadStatus" style="display:none;" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+          <div class="platforms-container">
+            <p class="platforms-label">Choose a platform to download a video from:</p>
+            <div class="platforms-grid" id="platformsGrid">
+              <button class="platform-btn" data-platform="default" aria-label="Default Theme">Default</button>
+              <button class="platform-btn" data-platform="youtube" aria-label="YouTube Theme">
+                <i class="fab fa-youtube"></i>
+              </button>
+              <button class="platform-btn" data-platform="instagram" aria-label="Instagram Theme">
+                <i class="fab fa-instagram"></i>
+              </button>
+              <button class="platform-btn" data-platform="facebook" aria-label="Facebook Theme">
+                <i class="fab fa-facebook"></i>
+              </button>
+              <button class="platform-btn" data-platform="tiktok" aria-label="TikTok Theme">
+                <i class="fab fa-tiktok"></i>
+              </button>
+              <button class="platform-btn" data-platform="twitter" aria-label="Twitter Theme">
+                <i class="fab fa-twitter"></i>
+              </button>
+              <button class="platform-btn" data-platform="vimeo" aria-label="Vimeo Theme">
+                <i class="fab fa-vimeo"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <script>
+        const qualityOptions = document.querySelectorAll(".quality-option");
+        let selectedQuality = "720p";
+        qualityOptions.forEach(option => {
+          option.addEventListener("click", () => {
+            qualityOptions.forEach(opt => opt.classList.remove("active"));
+            option.classList.add("active");
+            selectedQuality = option.dataset.quality;
+          });
+        });
+
+        const downloadBtn = document.getElementById("downloadBtn");
+        const videoUrl = document.getElementById("videoUrl");
+        const progressContainer = document.getElementById("progressContainer");
+        const progressBar = document.getElementById("progressBar");
+        const downloadStatus = document.getElementById("downloadStatus");
+
+        const platformButtons = document.querySelectorAll(".platform-btn");
+
+        const platformThemes = {
+          default: {
+            bg: "#0a0a0a",
+            text: "#00ff88",
+            accent: "#00cc70",
+            buttonBg: "linear-gradient(135deg, #00ff88, #00cc70)",
+            shadow: "0 0 10px rgba(0, 255, 136, 0.3)",
+          },
+          youtube: {
+            bg: "#ff0000",
+            text: "#fff",
+            accent: "#c00",
+            buttonBg: "linear-gradient(135deg, #ff0000, #cc0000)",
+            shadow: "0 0 10px rgba(255, 0, 0, 0.3)",
+          },
+          instagram: {
+            bg: "#E1306C",
+            text: "#fff",
+            accent: "#F77737",
+            buttonBg: "linear-gradient(135deg, #E1306C, #F77737)",
+            shadow: "0 0 10px rgba(225, 48, 108, 0.3)",
+          },
+          facebook: {
+            bg: "#1877F2",
+            text: "#fff",
+            accent: "#145dbf",
+            buttonBg: "linear-gradient(135deg, #1877F2, #145dbf)",
+            shadow: "0 0 10px rgba(24, 119, 242, 0.3)",
+          },
+          tiktok: {
+            bg: "#000",
+            text: "#fff",
+            accent: "#69C9D0",
+            buttonBg: "linear-gradient(135deg, #69C9D0, #000000)",
+            shadow: "0 0 10px rgba(105, 201, 208, 0.3)",
+          },
+          twitter: {
+            bg: "#1DA1F2",
+            text: "#fff",
+            accent: "#0d95e8",
+            buttonBg: "linear-gradient(135deg, #1DA1F2, #0d95e8)",
+            shadow: "0 0 10px rgba(29, 161, 242, 0.3)",
+          },
+          vimeo: {
+            bg: "#1AB7EA",
+            text: "#fff",
+            accent: "#139ad6",
+            buttonBg: "linear-gradient(135deg, #1AB7EA, #139ad6)",
+            shadow: "0 0 10px rgba(26, 183, 234, 0.3)",
+          },
+        };
+
+        function applyTheme(theme) {
+          document.documentElement.style.setProperty("--bg-color", theme.bg);
+          document.documentElement.style.setProperty("--text-color", theme.text);
+          document.documentElement.style.setProperty("--accent-color", theme.accent);
+          document.documentElement.style.setProperty("--button-bg", theme.buttonBg);
+          document.documentElement.style.setProperty("--text-shadow", theme.shadow);
+        }
+
+        platformButtons.forEach(button => {
+          button.addEventListener("click", () => {
+            const platform = button.getAttribute("data-platform");
+            applyTheme(platformThemes[platform] || platformThemes.default);
+          });
+        });
+
+        // Initialize default theme
+        document.addEventListener("DOMContentLoaded", () => {
+          applyTheme(platformThemes.default);
+        });
+
+        function isValidUrl(string) {
+          try {
+            new URL(string);
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function triggerDownload(blob, filename) {
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.style.display = "none";
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          a.remove();
+        }
+
+        downloadBtn.addEventListener("click", async () => {
+          const url = videoUrl.value.trim();
+
+          if (!url) {
+            alert("Please enter a video URL.");
+            return;
+          }
+          if (!isValidUrl(url)) {
+            alert("Please enter a valid URL.");
+            return;
+          }
+
+          progressContainer.style.display = "block";
+          progressBar.style.width = "0%";
+          downloadStatus.style.display = "block";
+          downloadStatus.textContent = "Processing video...";
+          downloadBtn.disabled = true;
+          downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+          try {
+            const formData = new FormData();
+            formData.append("url", url);
+            formData.append("quality", selectedQuality);
+
+            const response = await fetch("http://127.0.0.1:8000/download", {
+              method: "POST",
+              body: formData,
+            });
+
+            if (!response.ok) throw new Error("Download failed!");
+
+            const blob = await response.blob();
+            triggerDownload(blob, "video.mp4");
+
+            downloadStatus.textContent = "Download started!";
+            progressBar.style.width = "100%";
+          } catch (error) {
+            downloadStatus.textContent = "Error: " + error.message;
+            alert("Error: " + error.message);
+          } finally {
+            setTimeout(() => {
+              progressContainer.style.display = "none";
+              downloadStatus.style.display = "none";
+              progressBar.style.width = "0";
+              downloadBtn.disabled = false;
+              downloadBtn.innerHTML = '<i class="fas fa-download"></i> Process Video';
+            }, 3000);
+          }
+        });
+      </script>
+    </body>
+  </html>
